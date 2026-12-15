@@ -9,19 +9,21 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-# Data va modellar (katta fayllar)
-data/raw/*
-data/processed/*
-models/*
-experiments/*
-!**/.gitkeep
+# Downloaded images: licences vary, never commit them
+data/
 
-# Loglar
+# Trained models are large; share them via Releases or Hugging Face instead
+models/*
+!models/.gitkeep
+
+# Logs
 wandb/
 mlruns/
 lightning_logs/
 runs/
 *.log
+.gradio/
+flagged/
 
 # IDE / OS
 .vscode/

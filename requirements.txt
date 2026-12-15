@@ -1,6 +1,8 @@
-numpy
-pandas
+fastai>=2.8
+datasets>=3.0
+gradio>=4.0
+imagehash>=4.3
+pillow
 scikit-learn
 matplotlib
 jupyter
-torch
