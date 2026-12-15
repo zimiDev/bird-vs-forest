@@ -9,6 +9,7 @@ An end-to-end image classification project with transfer learning.
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![fastai](https://img.shields.io/badge/fastai-2.8-orange)
 ![Gradio](https://img.shields.io/badge/demo-Gradio-ff7c00)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [Overview](#-overview) • [Pipeline](#-pipeline) • [Dataset](#-dataset) • [Model](#-model) • [Evaluation](#-evaluation) • [Demo](#-demo) • [Limitations](#-limitations) • [Quick start](#-quick-start) • [Roadmap](#-roadmap)
 
@@ -229,3 +230,7 @@ See [PLAN.md](PLAN.md) for details.
 - Results are reported from the untouched test set.
 - An uploaded image returns a prediction in the demo.
 - Setup and run instructions are in the README.
+
+## 📄 License
+
+The code is released under the [MIT License](LICENSE). It does not cover the datasets or the images in them, which keep their own licences (see [Credits](#-credits)).
