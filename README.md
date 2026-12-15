@@ -2,12 +2,15 @@
 
 An end-to-end image classification project with transfer learning.
 
+> **Result:** 60 / 60 correct on the held-out test set (100%), after about 1.5 minutes of training on a CPU.
+> **Known limitation:** the model has never seen anything but birds and forests, so it calls other scenes "forest" with high confidence. See [Limitations](#-limitations).
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zimi-ML-projects/ML/blob/main/notebooks/train.ipynb)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![fastai](https://img.shields.io/badge/fastai-2.8-orange)
 ![Gradio](https://img.shields.io/badge/demo-Gradio-ff7c00)
 
-[Overview](#-overview) • [Pipeline](#-pipeline) • [Dataset](#-dataset) • [Model](#-model) • [Evaluation](#-evaluation) • [Demo](#-demo) • [Quick start](#-quick-start) • [Roadmap](#-roadmap)
+[Overview](#-overview) • [Pipeline](#-pipeline) • [Dataset](#-dataset) • [Model](#-model) • [Evaluation](#-evaluation) • [Demo](#-demo) • [Limitations](#-limitations) • [Quick start](#-quick-start) • [Roadmap](#-roadmap)
 
 ## 📌 Overview
 
@@ -20,7 +23,7 @@ The goal is to build a classifier that tells bird photos from forest photos, and
 | Architecture | ResNet-18, pretrained on ImageNet |
 | Framework | fastai (PyTorch) |
 | Demo | Gradio |
-| Compute | Google Colab GPU |
+| Compute | Google Colab GPU, or a CPU (the first run used a CPU) |
 
 ## 🔄 Pipeline
 
@@ -62,13 +65,13 @@ The Intel images are all 150×150, so every image is centre-cropped to a square 
 
 Stratified by class, with a fixed seed of 42.
 
-| Set | Share | Approx. per class\* | Purpose |
-|---|---|---|---|
-| Train | 70% | 140 | Fit the weights |
-| Validation | 15% | 30 | Tune settings |
-| Test | 15% | 30 | Final, one-time evaluation |
+| Set | Share | bird | forest | Purpose |
+|---|---|---|---|---|
+| Train | 70% | 140 | 140 | Fit the weights |
+| Validation | 15% | 30 | 30 | Tune settings |
+| Test | 15% | 30 | 30 | Final, one-time evaluation |
 
-\*Assumes 200 images remain per class. Actual counts will be lower after cleaning.
+In the first run, cleaning found no broken files and no duplicates, so all 400 images were kept.
 
 ### Augmentation
 
@@ -84,7 +87,9 @@ Applied to the training set only.
 
 ## 🧠 Model
 
-Transfer learning in two stages:
+The model is not trained from scratch. ResNet-18 comes with weights already trained on ImageNet (1.2 million photos), so it already recognises edges, textures and shapes. Its last layer, which predicts 1000 ImageNet classes, is replaced by a new layer with two outputs, `bird` and `forest`, and the network is then trained further on our 280 training images.
+
+This is done in two stages:
 
 1. **Warm-up:** freeze the pretrained body and train the new head for 1 epoch.
 2. **Fine-tuning:** unfreeze all layers and train for 4 epochs with discriminative learning rates.
@@ -129,11 +134,6 @@ The Gradio app:
 - shows the probability of each class,
 - shows an **"Uncertain"** message when the top probability is below 80%.
 
-> [!NOTE]
-> A two-class model can still be confidently wrong about unrelated images (for example, a car). The threshold reduces this problem but does not solve it.
->
-> Measured on Intel images from other classes: buildings → forest (100%), sea → forest (98.5%), street → forest (100%). All of them pass the 80% threshold, so here it does not help at all. A real fix is a third `other` class trained on such images.
-
 ```mermaid
 flowchart LR
     A[📤 Upload image] --> B[📦 Loaded model.pkl] --> C{Top probability 80% or more?}
@@ -142,6 +142,15 @@ flowchart LR
 ```
 
 The trained model is saved once with `learn.export('models/model.pkl')` and then reused by the app without retraining.
+
+`python app.py` starts the demo at http://localhost:7860 and also prints a temporary public `gradio.live` link that anyone with the link can open.
+
+## ⚠️ Limitations
+
+- **Unrelated images.** A two-class model must answer `bird` or `forest`, whatever the input. Tested on Intel images from other classes, it gave buildings → forest (100%), sea → forest (98.5%) and street → forest (100%). All of them pass the 80% threshold, so the threshold does not help here. A real fix is a third `other` class trained on such images.
+- **An easy test.** CUB birds are close-up photos and the Intel forest photos contain no birds, so the two classes are very different. A bird far away in a forest is the hard case, and the current data barely covers it.
+- **Small test set.** 60 test images: a perfect score means the error rate is probably below about 5%, not that it is zero.
+- **Not reviewed by eye yet.** The manual review step (mislabelled and ambiguous images) has not been done.
 
 ## ⚡ Quick start
 
@@ -182,12 +191,13 @@ Run every command from the repository root.
 │   └── evaluate.py
 ├── app.py                # Gradio interface
 ├── models/
-│   └── model.pkl         # created by train.py, not committed
-└── assets/               # plots and screenshots
+│   └── model.pkl         # created by train.py, not committed (~47 MB)
+└── assets/
+    └── confusion_matrix.png
 ```
 
 > [!WARNING]
-> Do not commit the images: each dataset keeps its own licence (CUB-200-2011 is for non-commercial research use). Load `.pkl` files only from sources you trust: unpickling can run arbitrary code.
+> Do not commit the images, or plots made of them such as `batch.png` and `top_losses.png`: each dataset keeps its own licence (CUB-200-2011 is for non-commercial research use). Load `.pkl` files only from sources you trust: unpickling can run arbitrary code.
 
 ## 🗺 Roadmap
 
@@ -197,9 +207,21 @@ Run every command from the repository root.
 - [x] Phase 4: Train a baseline, then fine-tune
 - [x] Phase 5: Evaluate on the test set and analyse errors
 - [x] Phase 6: Build the Gradio demo
-- [ ] Phase 7: Write the README with results and screenshots
+- [ ] Phase 7: Write the README with results and screenshots *(results done, screenshots to do)*
+
+Next:
+
+- [ ] Add an `other` class (Intel buildings, sea, street, glacier, mountain)
+- [ ] Add harder cases: birds in forest scenes, forest photos from another source
+- [ ] Check that the notebook runs top to bottom in a fresh Colab session
 
 See [PLAN.md](PLAN.md) for details.
+
+## 📚 Credits
+
+- Wah, C., Branson, S., Welinder, P., Perona, P. and Belongie, S. *The Caltech-UCSD Birds-200-2011 Dataset.* California Institute of Technology, 2011.
+- Intel Image Classification dataset, originally published on Kaggle for an Intel image classification challenge.
+- [fastai](https://github.com/fastai/fastai), [PyTorch](https://pytorch.org), [Gradio](https://gradio.app), [🤗 Datasets](https://github.com/huggingface/datasets).
 
 ## ✅ Definition of done
 

@@ -29,3 +29,7 @@ flagged/
 .vscode/
 .idea/
 .DS_Store
+
+# Plots that show dataset images (licences vary)
+assets/batch.png
+assets/top_losses.png
