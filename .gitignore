@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data va modellar (katta fayllar)
+data/raw/*
+data/processed/*
+models/*
+experiments/*
+!**/.gitkeep
+
+# Loglar
+wandb/
+mlruns/
+lightning_logs/
+runs/
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
