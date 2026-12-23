@@ -5,7 +5,7 @@ An end-to-end image classification project with transfer learning.
 > **Result:** 60 / 60 correct on the held-out test set (100%), after about 1.5 minutes of training on a CPU.
 > **Known limitation:** the model has never seen anything but birds and forests, so it calls other scenes "forest" with high confidence. See [Limitations](#-limitations).
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zimi-ML-projects/bird-vs-forest/blob/main/notebooks/train.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zimiDev/bird-vs-forest/blob/main/notebooks/train.ipynb)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![fastai](https://img.shields.io/badge/fastai-2.8-orange)
 ![Gradio](https://img.shields.io/badge/demo-Gradio-ff7c00)
