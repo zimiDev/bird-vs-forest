@@ -175,6 +175,19 @@ python app.py                      # Gradio demo
 
 Run every command from the repository root.
 
+## 🧪 Automated preprocessing checks
+
+[![Dataset preprocessing tests](https://github.com/zimiDev/bird-vs-forest/actions/workflows/tests.yml/badge.svg)](https://github.com/zimiDev/bird-vs-forest/actions/workflows/tests.yml)
+
+Run the same lightweight checks as CI without downloading images, training a model or loading weights:
+
+```bash
+python -m pip install pytest pillow "imagehash>=4.3" scikit-learn
+python -m pytest -q
+```
+
+The checks cover preprocessing; they do not independently reproduce the reported model accuracy.
+
 ## 📁 Repository structure
 
 ```text
