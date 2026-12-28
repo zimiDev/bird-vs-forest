@@ -31,7 +31,7 @@ demo = gr.Interface(
     description=(
         "Upload a photo of a bird or a forest. Predictions below "
         f"{THRESHOLD:.0%} confidence are shown as Uncertain. "
-        "Unrelated images can still receive high confidence; this is a binary classifier, not an unknown-image detector."
+        "Unrelated images can still receive high confidence; this is not an unknown-image detector."
     ),
 )
 
