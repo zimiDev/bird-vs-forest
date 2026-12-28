@@ -3,6 +3,8 @@
 An end-to-end image classification project with transfer learning.
 
 > **Result:** 60 / 60 correct on the held-out test set (100%), after about 1.5 minutes of training on a CPU.
+> **Statistical context:** 60/60 corresponds to a 95% Wilson interval of approximately 94.0%–100% under independent binomial sampling; it does not establish performance on other datasets.
+>
 > **Known limitation:** the model has never seen anything but birds and forests, so it calls other scenes "forest" with high confidence. See [Limitations](#-limitations).
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zimiDev/bird-vs-forest/blob/main/notebooks/train.ipynb)
@@ -175,7 +177,13 @@ python app.py                      # Gradio demo
 
 Run every command from the repository root.
 
-## 🧪 Automated preprocessing checks
+## Independent challenge evaluation
+
+Run `python src/evaluate.py --test data/split/test --ood data/challenge --threshold 0.8` after training. Supply a separate, licensed challenge folder containing unrelated images (e.g. streets, rooms, animals other than birds), not images from the train/validation/test splits. The script reports the Wilson interval for held-out accuracy and the fraction of unrelated images that still receive an in-domain prediction at or above the threshold. The latter is a failure-rate measurement, not proof of calibrated uncertainty. No challenge-set result is claimed until it is run.
+
+The Gradio demo now runs locally by default. Use `python app.py --share` only if you intentionally want a public share link. Do not upload sensitive images to a public demo.
+
+## 🧪 Automated preprocessing and evaluation checks
 
 [![Dataset preprocessing tests](https://github.com/zimiDev/bird-vs-forest/actions/workflows/tests.yml/badge.svg)](https://github.com/zimiDev/bird-vs-forest/actions/workflows/tests.yml)
 
@@ -186,7 +194,7 @@ python -m pip install pytest pillow "imagehash>=4.3" scikit-learn
 python -m pytest -q
 ```
 
-The checks cover preprocessing; they do not independently reproduce the reported model accuracy.
+The lightweight checks cover preprocessing and evaluation-metric calculations; they do not independently reproduce the reported model accuracy.
 
 ## 📁 Repository structure
 
