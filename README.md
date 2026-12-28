@@ -179,7 +179,7 @@ Run every command from the repository root.
 
 ## Experimental three-class benchmark (bird / forest / other)
 
-The original binary result remains unchanged. The optional experiment introduces a balanced negative class from five Intel scene categories; it does not solve arbitrary out-of-distribution detection. No new accuracy is claimed until a training and held-out evaluation run succeeds.
+The original binary result remains unchanged. The optional experiment introduces a balanced negative class from five Intel scene categories; it does not solve arbitrary out-of-distribution detection. The research run on 2026-12-28 completed successfully; results are below.
 
 ```bash
 python src/download.py --include-other --per-class 300 --out data/v2/raw
@@ -191,6 +191,19 @@ python src/evaluate.py --model models/experiment.pkl --test data/v2/split/test
 ```
 
 The research benchmark workflow uses a bounded CPU run without uploading dataset images or model weights. Its automatic run does not substitute for manual label review or independent external validation. Dataset licence conditions still apply.
+
+### Measured research run — 2026-12-28
+
+[GitHub Actions training and evaluation logs](https://github.com/zimiDev/bird-vs-forest/actions/runs/52236442326). CPU, seed 42, 300 samples per class, 1 fine-tuning epoch after the frozen-head stage. Cleaning reported 0 broken files and 0 near duplicates; 630 train, 135 validation, 135 held-out test (45 per class).
+
+| Class | Precision | Recall | F1 | Held-out support |
+|---|---:|---:|---:|---:|
+| bird | 1.000 | 1.000 | 1.000 | 45 |
+| forest | 1.000 | 1.000 | 1.000 | 45 |
+| other | 1.000 | 1.000 | 1.000 | 45 |
+| **Macro average** | **1.000** | **1.000** | **1.000** | **135** |
+
+Accuracy: **135/135 (100%)**, with a 95% Wilson interval of **97.2%–100%** under independent binomial sampling. This is one within-source split, not an independent deployment test or proof of generalization. Dataset-source cues, selection bias, manual label review and genuinely novel challenge classes remain important limitations. No research dataset images or trained weights were uploaded.
 
 ## Independent challenge evaluation
 
@@ -248,7 +261,7 @@ The lightweight checks cover preprocessing and evaluation-metric calculations; t
 
 Next:
 
-- [ ] Add an `other` class (Intel buildings, sea, street, glacier, mountain)
+- [x] Add an optional `other` class and run the automated three-class research benchmark
 - [ ] Add harder cases: birds in forest scenes, forest photos from another source
 - [ ] Check that the notebook runs top to bottom in a fresh Colab session
 
