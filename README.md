@@ -146,7 +146,7 @@ flowchart LR
 
 The trained model is saved once with `learn.export('models/model.pkl')` and then reused by the app without retraining.
 
-`python app.py` starts the demo at http://localhost:7860 and also prints a temporary public `gradio.live` link that anyone with the link can open.
+`python app.py` starts the demo at http://localhost:7860. Public sharing is opt-in (`--share`).
 
 ## ⚠️ Limitations
 
@@ -176,6 +176,21 @@ python app.py                      # Gradio demo
 ```
 
 Run every command from the repository root.
+
+## Experimental three-class benchmark (bird / forest / other)
+
+The original binary result remains unchanged. The optional experiment introduces a balanced negative class from five Intel scene categories; it does not solve arbitrary out-of-distribution detection. No new accuracy is claimed until a training and held-out evaluation run succeeds.
+
+```bash
+python src/download.py --include-other --per-class 300 --out data/v2/raw
+python src/clean_split.py clean --raw data/v2/raw --clean data/v2/clean
+# Manually review for ambiguous or mislabelled images before splitting.
+python src/clean_split.py split --clean data/v2/clean --split data/v2/split
+python src/train.py --data data/v2/split --out models/experiment.pkl --epochs 1
+python src/evaluate.py --model models/experiment.pkl --test data/v2/split/test
+```
+
+The research benchmark workflow uses a bounded CPU run without uploading dataset images or model weights. Its automatic run does not substitute for manual label review or independent external validation. Dataset licence conditions still apply.
 
 ## Independent challenge evaluation
 
