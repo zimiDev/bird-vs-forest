@@ -3,6 +3,8 @@
 Run from the repository root:  python app.py
 """
 
+import argparse
+
 import gradio as gr
 from fastai.vision.all import PILImage, load_learner
 
@@ -28,9 +30,13 @@ demo = gr.Interface(
     title="Bird vs Forest",
     description=(
         "Upload a photo of a bird or a forest. Predictions below "
-        f"{THRESHOLD:.0%} confidence are shown as Uncertain."
+        f"{THRESHOLD:.0%} confidence are shown as Uncertain. "
+        "Unrelated images can still receive high confidence; this is a binary classifier, not an unknown-image detector."
     ),
 )
 
 if __name__ == "__main__":
-    demo.launch(share=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--share", action="store_true", help="opt in to a public Gradio share link")
+    args = parser.parse_args()
+    demo.launch(share=args.share)
