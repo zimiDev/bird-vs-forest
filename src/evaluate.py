@@ -62,8 +62,9 @@ def main() -> None:
     if args.ood is not None:
         ood_dl = learn.dls.test_dl(ood_files, with_labels=False)
         ood_probs, _ = learn.get_preds(dl=ood_dl)
-        high, count, rate = high_confidence_rate(ood_probs.max(dim=1).values.tolist(), args.threshold)
-        print(f"OOD high-confidence rate at {args.threshold:.0%}: {high}/{count} ({rate:.1%})")
+        in_domain = [i for i, label in enumerate(vocab) if label in ("bird", "forest")]
+        high, count, rate = high_confidence_rate(ood_probs[:, in_domain].max(dim=1).values.tolist(), args.threshold)
+        print(f"OOD high-confidence in-domain rate at {args.threshold:.0%}: {high}/{count} ({rate:.1%})")
         print("Lower is better; this is not a calibrated OOD detector. Use a separate challenge set.")
 
     Path("assets").mkdir(exist_ok=True)
