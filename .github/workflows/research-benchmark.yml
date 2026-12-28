@@ -1,0 +1,38 @@
+name: Research three-class benchmark
+on:
+  pull_request:
+    paths:
+      - 'src/download.py'
+      - 'src/train.py'
+      - 'src/evaluate.py'
+      - '.github/workflows/research-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU training dependencies
+        run: |
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'fastai>=2.8,<3' 'datasets>=3,<5' 'imagehash>=4.3' pillow scikit-learn matplotlib
+      - name: Sample and split research data
+        run: |
+          python src/download.py --include-other --per-class 300 --out data/v2/raw
+          python src/clean_split.py clean --raw data/v2/raw --clean data/v2/clean
+          python src/clean_split.py split --clean data/v2/clean --split data/v2/split
+      - name: Train and evaluate on held-out data
+        run: |
+          python src/train.py --data data/v2/split --out models/experiment.pkl --epochs 1 --bs 32
+          python src/evaluate.py --model models/experiment.pkl --test data/v2/split/test
+      # No image or model artifacts are uploaded: datasets retain their original licences.
