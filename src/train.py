@@ -69,7 +69,7 @@ def main() -> None:
     if args.preview:
         return
 
-    learn = vision_learner(dls, resnet18, metrics=[accuracy, F1Score()])
+    learn = vision_learner(dls, resnet18, metrics=[accuracy, F1Score(average="macro")])
     # Stage 1: frozen body, train the new head.
     # Stage 2: unfreeze everything, discriminative learning rates.
     learn.fine_tune(args.epochs, freeze_epochs=args.freeze_epochs)
