@@ -283,3 +283,7 @@ See [PLAN.md](PLAN.md) for details.
 ## 📄 License
 
 The code is released under the [MIT License](LICENSE). It does not cover the datasets or the images in them, which keep their own licences (see [Credits](#-credits)).
+
+## Independent evaluation protocol
+
+Use the [external evaluation protocol](docs/external-evaluation.md) and the exact-hash provenance preflight before evaluating a separately collected, licensed dataset. The preflight is regression-tested but an independent corpus has not been evaluated; no new accuracy claim is made.
